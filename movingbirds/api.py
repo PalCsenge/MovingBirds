@@ -5,14 +5,15 @@ from movingbirds import __version__, config
 
 app = FastAPI(
     title="Moving Birds",
-    description="A fehér gólya (Ciconia ciconia) vándorlásának gépi tanulásos előrejelzése",
+    description="Fehér gólyák repülése valódi 2014-es GPS-adatokból tanult modellel",
     version=__version__,
 )
 app.state.cache_dir = config.CACHE_DIR
 
+MODEL_DETAILS = f"{config.ML_DIRECTORY}/flight_model.json"
 HINTS = {
-    config.PREDICTION_CACHE_FILE: "Nincs jóslat – futtasd: python -m movingbirds train, majd predict",
-    config.FLIGHT_CACHE_FILE: "Nincs valós léptékű repülés – futtasd: python -m movingbirds train-flock, majd fly",
+    config.JOURNEY_CACHE_FILE: "Nincs vándorlási jelenet – futtasd: python -m movingbirds train-flock, majd journey",
+    MODEL_DETAILS: "Nincs repülési modell – futtasd: python -m movingbirds train-flock",
 }
 
 
@@ -33,11 +34,11 @@ def health():
     return {"status": "ok", "version": __version__}
 
 
-@app.get("/api/prediction")
-def prediction(request: Request):
-    return cached_file(request, config.PREDICTION_CACHE_FILE)
+@app.get("/api/journey")
+def journey(request: Request):
+    return cached_file(request, config.JOURNEY_CACHE_FILE)
 
 
-@app.get("/api/flight")
-def flight(request: Request):
-    return cached_file(request, config.FLIGHT_CACHE_FILE)
+@app.get("/api/model")
+def model(request: Request):
+    return cached_file(request, MODEL_DETAILS)

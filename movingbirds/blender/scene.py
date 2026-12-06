@@ -1635,9 +1635,11 @@ def register_journey_ui(live, info):
             column.prop(scene, "mb_solar_hour")
             layout.operator("movingbirds.reset", icon="LOOP_BACK")
             help_box = layout.box()
-            for line in ("Zöld: a gólyák pihenőhelye", "Sárga kör: az aznapi jósolt esti pihenőhely", "Piros: a kijelölt cél",
-                         "Narancs: a raj helye, sárga sáv: a megtett út",
-                         "A fel- és leszállás a 2014-es raj", "valódi fel- és leszállásaiból tanult."):
+            lines = ["Zöld: a gólyák pihenőhelye", "Piros: a kijelölt cél", "Narancs: a raj helye, sárga sáv: a megtett út",
+                     "A repülés a 2014-es raj valódi GPS-", "nyomvonalaiból tanult; a fel- és", "leszállás egyszerű szabály."]
+            if info.get("destination"):
+                lines.insert(1, "Sárga kör: az aznapi jósolt esti pihenőhely")
+            for line in lines:
                 help_box.label(text=line)
 
     for cls in (MB_OT_pick_goal, MB_OT_play, MB_OT_reset, MB_PT_journey):
@@ -1650,9 +1652,10 @@ def build_journey_scene(meta, info, height_group, image, scale, args):
     standing = build_standing_stork_model()
     build_waiting(height_group, standing, start, info["birds"], args.seed)
     build_marker("MB_Start", height_group, (0.2, 1.0, 0.4), start).hide_render = True
-    destination = (info["destination"]["x"], info["destination"]["y"])
-    if scale.contains(*destination):
-        build_marker("MB_Destination", height_group, (1.0, 0.85, 0.15), destination).hide_render = True
+    if info.get("destination"):
+        destination = (info["destination"]["x"], info["destination"]["y"])
+        if scale.contains(*destination):
+            build_marker("MB_Destination", height_group, (1.0, 0.85, 0.15), destination).hide_render = True
     goal = build_marker("MB_Goal", height_group, (1.0, 0.2, 0.15), start)
     goal.hide_set(True)
     goal.hide_render = True

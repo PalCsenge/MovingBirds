@@ -24,8 +24,8 @@ def test_health(client):
 
 
 @pytest.mark.parametrize("endpoint, name, command", [
-    ("/api/prediction", config.PREDICTION_CACHE_FILE, "predict"),
-    ("/api/flight", config.FLIGHT_CACHE_FILE, "fly"),
+    ("/api/journey", config.JOURNEY_CACHE_FILE, "journey"),
+    ("/api/model", api.MODEL_DETAILS, "train-flock"),
 ])
 def test_cached_results_are_served_once_they_exist(client, tmp_path, endpoint, name, command):
     missing = client.get(endpoint)

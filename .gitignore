@@ -4,3 +4,4 @@ __pycache__/
 *.part
 *.blend1
 out/
+.venv/

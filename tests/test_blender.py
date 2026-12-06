@@ -38,19 +38,17 @@ def test_find_blender_returns_none_when_nothing_installed(tmp_path, monkeypatch)
     assert launcher.find_blender() is None
 
 
-def test_cli_background_mode_requires_an_output(capsys):
-    assert cli.main(["blender", "--prediction", "--background"]) == 2
+def test_cli_background_mode_requires_an_output_and_a_goal(capsys):
+    assert cli.main(["blender", "--background"]) == 2
     assert "--render" in capsys.readouterr().err
+    assert cli.main(["blender", "--background", "--still", "x.png"]) == 2
+    assert "--goal" in capsys.readouterr().err
 
 
-def test_cli_blender_needs_a_scene_choice(capsys):
-    assert cli.main(["blender"]) == 2
-    assert "--prediction" in capsys.readouterr().err
-
-
-def test_cli_reports_missing_blender(monkeypatch, capsys):
+def test_cli_reports_missing_blender(tmp_path, monkeypatch, capsys):
+    (tmp_path / "journey_cache.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(launcher, "find_blender", lambda explicit=None: None)
-    assert cli.main(["blender", "--prediction"]) == 2
+    assert cli.main(["blender", "--cache-dir", str(tmp_path)]) == 2
     assert "BLENDER_PATH" in capsys.readouterr().err
 
 
@@ -288,18 +286,20 @@ def test_cli_journey_starts_blender_with_the_simulation_worker(tmp_path, monkeyp
     captured = {}
     monkeypatch.setattr(launcher, "find_blender", lambda explicit=None: tmp_path / "blender.exe")
     monkeypatch.setattr(launcher, "run", lambda command: captured.setdefault("command", command) and 0)
-    assert cli.main(["blender", "--journey", "--goal", "100", "200", "--cache-dir", str(tmp_path)]) == 0
+    assert cli.main(["blender", "--goal", "100", "200", "--camera", "flock", "--cache-dir", str(tmp_path)]) == 0
     command = captured["command"]
     worker = json.loads(command[command.index("--worker") + 1])
     assert worker[1:4] == ["-m", "movingbirds", "journey-worker"] and worker[-1] == str(tmp_path.resolve())
     assert command[command.index("--journey-goal") + 1:command.index("--journey-goal") + 3] == ["100.0", "200.0"]
+    assert command[command.index("--journey-camera") + 1] == "FLOCK"
     assert "--speed" not in command and command[command.index("--worker-cwd") + 1] == str(cli.PROJECT_ROOT)
 
 
 def test_cli_journey_needs_the_prepared_scene(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(launcher, "find_blender", lambda explicit=None: tmp_path / "blender.exe")
-    assert cli.main(["blender", "--journey", "--cache-dir", str(tmp_path)]) == 2
+    assert cli.main(["blender", "--cache-dir", str(tmp_path)]) == 2
     assert "python -m movingbirds journey" in capsys.readouterr().err
-    assert cli.main(["blender", "--journey", "--flight", "--cache-dir", str(tmp_path)]) == 2
     assert cli.main(["journey", "--birds", "2", "--cache-dir", str(tmp_path)]) == 2
     assert "--birds 4–80" in capsys.readouterr().err
+    assert cli.main(["journey", "--time", "20:00", "--cache-dir", str(tmp_path)]) == 2
+    assert "07:00" in capsys.readouterr().err

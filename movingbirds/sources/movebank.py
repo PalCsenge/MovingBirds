@@ -13,6 +13,8 @@ REPOSITORY_DATASETS = {
         "title": "Fall migration of white storks in 2014 (1 Hz GPS, 60 jeladós fiatal gólya)",
         "gps_bitstream": "b4178d75-0023-4611-9394-c65cd74458ae",
         "file": "fall-migration-white-storks-2014-gps.csv.zip",
+        "bytes": 232976084,
+        "md5": "c1fa0c4ca28d3fce5d61caaac36e87d2",
         "citation": "Weinzierl R, Bohrer G, Kranstauber B, Fiedler W, Schaefle W, Wikelski M, Flack A (2017) "
                     "Data from: Wind estimation based on thermal soaring of birds. Movebank Data Repository. "
                     "doi:10.5441/001/1.bj96m274",
